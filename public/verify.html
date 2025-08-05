@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Verify Item</title>
+</head>
+<body>
+  <h2>Item Details</h2>
+  <div id="output">Loading...</div>
+  <button id="collectBtn" style="display:none;">Mark as Collected</button>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("id");
+    const phone = params.get("phone"); // ✅ fixed this line
+
+    const output = document.getElementById("output");
+    const collectBtn = document.getElementById("collectBtn");
+
+    if (!id) {
+      output.innerText = "No ID provided in URL.";
+    } else {
+      fetch(`https://queuecut-21d8b-default-rtdb.firebaseio.com/queue/${id}.json`)
+        .then(res => res.json())
+        .then(data => {
+          if (!data) {
+            output.innerText = "Item not found in database.";
+          } else {
+            output.innerHTML = `
+              <p><strong>Customer:</strong> ${data.customerName}</p>
+              <p><strong>Item:</strong> ${data.itemName}</p>
+              <p><strong>Purchase Time:</strong> ${data.purchaseTime}</p>
+              <p><strong>Status:</strong> <span id="statusText">${data.status}</span></p>
+            `;
+
+            if (data.status !== "Collected") {
+              collectBtn.style.display = "inline-block";
+            }
+
+            // Optional: save phone to database if it’s not already there
+            if (phone && !data.phone) {
+              fetch(`https://queuecut-21d8b-default-rtdb.firebaseio.com/queue/${id}.json`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ phone: phone })
+              });
+            }
+          }
+        });
+
+      collectBtn.addEventListener("click", () => {
+        fetch(`https://queuecut-21d8b-default-rtdb.firebaseio.com/queue/${id}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: "Collected" })
+        })
+        .then(res => res.json())
+        .then(() => {
+          document.getElementById("statusText").innerText = "Collected";
+          collectBtn.disabled = true;
+          collectBtn.innerText = "✅ Collected";
+        })
+        .catch(err => {
+          alert("Error updating status.");
+          console.error(err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>

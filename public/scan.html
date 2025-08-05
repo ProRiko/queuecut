@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Scan QR Code</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 20px;
+    }
+    #reader {
+      width: 300px;
+      margin: auto;
+    }
+  </style>
+</head>
+<body>
+  <h2>Scan QR Code</h2>
+  <div id="reader"></div>
+  <p id="result"></p>
+
+  <!-- Include html5-qrcode -->
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <script>
+    const resultEl = document.getElementById('result');
+    
+    function onScanSuccess(decodedText, decodedResult) {
+      resultEl.innerText = `Scanned: ${decodedText}`;
+      if (decodedText.startsWith("http")) {
+        window.location.href = decodedText; // Redirect to the verify page
+      }
+    }
+
+    function onScanError(error) {
+      // You can log errors or ignore
+    }
+
+    const html5QrCode = new Html5Qrcode("reader");
+
+    Html5Qrcode.getCameras().then(devices => {
+      if (devices && devices.length) {
+        html5QrCode.start(
+          { facingMode: "environment" },
+          {
+            fps: 10,
+            qrbox: 250
+          },
+          onScanSuccess,
+          onScanError
+        );
+      }
+    }).catch(err => {
+      resultEl.innerText = "Camera access denied or not available.";
+    });
+  </script>
+</body>
+</html>

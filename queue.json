@@ -1,0 +1,16 @@
+{
+  "queue": {
+    "test123": {
+      "itemName": "Milk",
+      "purchaseTime": "2025-08-03 18:20",
+      "status": "Pending",
+      "customerName": "Ribhu"
+    },
+    "test124": {
+      "itemName": "Bread",
+      "purchaseTime": "2025-08-03 18:25",
+      "status": "Pending",
+      "customerName": "Amit"
+    }
+  }
+}

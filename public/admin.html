@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/emailjs-com@2/dist/email.min.js"></script>
+  <script>
+    (function(){
+      emailjs.init("YOUR_PUBLIC_KEY"); // Replace this with your EmailJS Public Key
+    })();
+  </script>
+</head>
+<body>
+  <h2>Welcome, Admin!</h2>
+  <div id="dashboard">Loading items...</div>
+
+  <script>
+    function fetchItems() {
+      fetch("https://queuecut-21d8b-default-rtdb.firebaseio.com/queue.json")
+        .then(res => res.json())
+        .then(data => {
+          let output = "";
+          for (let id in data) {
+            let item = data[id];
+            output += `
+              <div style="border:1px solid #ccc; padding:10px; margin:10px;">
+                <p><strong>Customer:</strong> ${item.customerName}</p>
+                <p><strong>Item:</strong> ${item.itemName}</p>
+                <p><strong>Status:</strong>
+                  <select onchange="updateStatus('${id}', this.value, '${item.email}', '${item.phoneNumber}', '${item.customerName}', '${item.itemName}')">
+                    <option value="Pending" ${item.status === "Pending" ? "selected" : ""}>Pending</option>
+                    <option value="Processing" ${item.status === "Processing" ? "selected" : ""}>Processing</option>
+                    <option value="Completed" ${item.status === "Completed" ? "selected" : ""}>Completed</option>
+                  </select>
+                </p>
+              </div>
+            `;
+          }
+          document.getElementById("dashboard").innerHTML = output;
+        });
+    }
+
+    function updateStatus(id, newStatus, email, phone, name, itemName) {
+      fetch(`https://queuecut-21d8b-default-rtdb.firebaseio.com/queue/${id}.json`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: newStatus })
+      })
+      .then(() => {
+        alert(`SMS to ${phone}: Hi ${name}, your ${itemName} is now marked as "${newStatus}".`);
+        sendEmail(email, name, itemName, newStatus);
+        fetchItems(); // Refresh list
+      });
+    }
+
+    function sendEmail(toEmail, name, item, status) {
+      emailjs.send("YOUR_SERVICE_ID", "YOUR_TEMPLATE_ID", {
+        to_email: toEmail,
+        customer_name: name,
+        item_name: item,
+        status: status
+      }).then(() => {
+        console.log("Email sent successfully!");
+      }).catch(err => {
+        console.error("Failed to send email", err);
+      });
+    }
+
+    fetchItems();
+  </script>
+  <script type="text/javascript" src="https://cdn.emailjs.com/dist/email.min.js"></script>
+<script>
+  (function(){
+    emailjs.init("MWe2VxWTRoAUATFHN"); // Your public key
+  })();
+</script>
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+<!-- EmailJS -->
+<script src="https://cdn.emailjs.com/dist/email.min.js"></script>
+
+<!-- Your script -->
+<script src="js/admin.js" defer></script>
+<div id="adminContent"></div>
+<button onclick="logout()">Logout</button>
+
+</body>
+</html>

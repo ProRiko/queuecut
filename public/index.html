@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>QueueCut Scanner</title>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+</head>
+<body>
+  <h2>Scan Your QR</h2>
+  <div id="reader" style="width: 300px;"></div>
+
+  <input type="tel" id="phone" placeholder="Enter Phone Number" required />
+
+  <script>
+    function onScanSuccess(decodedText, decodedResult) {
+      console.log(`QR Code detected: ${decodedText}`);
+
+      const phone = document.getElementById("phone").value;
+
+      if (!phone) {
+        alert("📱 Please enter your phone number before scanning.");
+        return;
+      }
+
+      const encodedPhone = encodeURIComponent(phone);
+
+      if (decodedText.startsWith("http")) {
+        // If QR contains full URL, append phone
+        const url = new URL(decodedText);
+        url.searchParams.set("phone", encodedPhone);
+        window.location.href = url.toString();
+      } else {
+        // Otherwise, go to verify.html?id=...&phone=...
+        window.location.href = `verify.html?id=${encodeURIComponent(decodedText)}&phone=${encodedPhone}`;
+      }
+
+      html5QrcodeScanner.clear();
+    }
+
+    var html5QrcodeScanner = new Html5QrcodeScanner("reader", {
+      fps: 10,
+      qrbox: 250,
+    });
+
+    html5QrcodeScanner.render(onScanSuccess);
+  </script>
+</body>
+</html>
