@@ -11,13 +11,13 @@ function logout() {
 
 // 🔥 Firebase Initialization
 const firebaseConfig = {
-  apiKey: "AIzaSyDtLjotseN5VN-RT1t69M5tx_gt0tbl8OI",
-  authDomain: "queuecut-21d8b.firebaseapp.com",
-  databaseURL: "https://queuecut-21d8b-default-rtdb.firebaseio.com",
-  projectId: "queuecut-21d8b",
-  storageBucket: "queuecut-21d8b.appspot.com",
-  messagingSenderId: "958088588183",
-  appId: "1:958088588183:web:cf6f64859ac6eb9aa5f2d2"
+  apiKey: "yourapikey",
+  authDomain: "yourdomain",
+  databaseURL: "yourdatabaseurl",
+  projectId: "yourprojectid",
+  storageBucket: "yourstorage",
+  messagingSenderId: "yourmessageid",
+  appId: "your appid"
 };
 
 // ✅ Initialize Firebase
